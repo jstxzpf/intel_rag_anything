@@ -17,7 +17,8 @@ import sys
 # Add project root directory to Python path
 sys.path.insert(0, str(Path(__file__).parent.parent))
 
-from lightrag import LightRAG, QueryParam
+from lightrag.lightrag import LightRAG
+from lightrag.base import QueryParam
 from lightrag.utils import setup_logger
 
 # Import parser and multimodal processors
@@ -42,6 +43,7 @@ class RAGAnything:
         vision_model_func: Optional[Callable] = None,
         embedding_func: Optional[Callable] = None,
         working_dir: str = "./rag_storage",
+        llm_model_name: Optional[str] = None,
     ):
         """
         Initialize Multimodal Document Processing Pipeline
@@ -52,11 +54,13 @@ class RAGAnything:
             vision_model_func: Vision model function for image analysis
             embedding_func: Embedding function for text vectorization
             working_dir: Working directory for storage (used when creating new RAG)
+            llm_model_name: Name of the LLM model (for Ollama configuration)
         """
         self.working_dir = working_dir
         self.llm_model_func = llm_model_func
         self.vision_model_func = vision_model_func
         self.embedding_func = embedding_func
+        self.llm_model_name = llm_model_name
 
         # Set up logging
         setup_logger("RAGAnything")
@@ -127,11 +131,17 @@ class RAGAnything:
         from lightrag.kg.shared_storage import initialize_pipeline_status
 
         # Create LightRAG instance with provided functions
-        self.lightrag = LightRAG(
-            working_dir=self.working_dir,
-            llm_model_func=self.llm_model_func,
-            embedding_func=self.embedding_func,
-        )
+        lightrag_kwargs = {
+            "working_dir": self.working_dir,
+            "llm_model_func": self.llm_model_func,
+            "embedding_func": self.embedding_func,
+        }
+
+        # Add llm_model_name if provided
+        if self.llm_model_name:
+            lightrag_kwargs["llm_model_name"] = self.llm_model_name
+
+        self.lightrag = LightRAG(**lightrag_kwargs)
 
         await self.lightrag.initialize_storages()
         await initialize_pipeline_status()
