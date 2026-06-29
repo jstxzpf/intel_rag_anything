@@ -6,7 +6,7 @@ lightrag-hku
 mineru[core]
 
 # Image processing (for format conversion)
-Pillow>=10.0.0
+Pillow>=12.2.0
 
 # Note: MinerU 2.0 has breaking changes from magic-pdf
 # - Package name changed from magic-pdf to mineru
